@@ -32,6 +32,12 @@ main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:10px max
 .card.win{box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(242,193,78,.7)}
 .cell{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:var(--cream);color:var(--ink);font-weight:600;font-size:clamp(14px,2.4vw,26px);display:grid;place-items:center;padding:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
 .cell:hover{background:#fff}
+.locked .cell{cursor:default}
+.locked .cell:not(.on):hover{background:var(--cream)}
+.board:not(.locked){box-shadow:0 0 0 5px #ffd56b,0 14px 0 rgba(0,0,0,.25)}
+#ov[aria-pressed=true]{background:var(--gold);color:#4a1d00;border-color:var(--gold);font-weight:600}
+#ovtip{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--gold);color:#4a1d00;font-weight:600;font-size:15px;padding:4px 14px;border-radius:999px;white-space:nowrap}
+#ovtip[hidden]{display:none}
 .cell.on{background:radial-gradient(circle at 35% 30%,#ff6b6b 0%,#d11b25 45%,#7d0a10 100%);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.25)}
 .cell.on::after{content:"";position:absolute;top:12%;left:22%;width:22%;height:14%;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-30deg)}
 .cell.last{outline:3px solid var(--gold);outline-offset:-1px;animation:pop .5s ease-out}
@@ -59,7 +65,11 @@ main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:10px max
   #smorfia{font-size:clamp(18px,2.8vh,32px);line-height:1.2}
   .hbox{display:flex;flex-direction:column;min-height:0}
   #hist{max-height:none;flex:1;min-height:0;align-content:flex-start}
-  .hbox .hint{display:none}
+  .hbox .hint,#phint{display:none}
+  .prizes button{min-height:38px}
+  .prizes{gap:4px}
+  label.sw{min-height:36px}
+  #hist span{width:32px;height:32px}
 }
 .box{background:rgba(40,0,4,.38);border:2px solid rgba(242,193,78,.45);border-radius:18px;padding:14px 16px}
 .ball-box{text-align:center;display:grid;justify-items:center;gap:4px}
@@ -92,7 +102,8 @@ main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:10px max
 h2{font-size:18px;font-weight:600;margin:0 0 10px;color:var(--gold)}
 .prizes{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .prizes button{width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid rgba(255,247,232,.25);background:rgba(255,255,255,.06);color:var(--txt);border-radius:12px;padding:4px 12px;text-align:left}
-.prizes button span{font-size:14px;opacity:.85}
+.prizes button span{font-size:14px;opacity:.85;text-align:right;line-height:1.2}
+.prizes b{white-space:nowrap}
 .prizes button.next{border-color:var(--gold);background:rgba(242,193,78,.14)}
 .prizes button.done{background:var(--green);border-color:#3e8a5f}
 .prizes button.done b::before{content:"★ ";color:var(--gold)}
@@ -108,8 +119,13 @@ label.sw input{width:20px;height:20px;accent-color:var(--gold)}
 #toast.show{opacity:1}
 #toast div{background:var(--green);border:5px solid var(--gold);border-radius:28px;padding:26px 44px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);transform:scale(.8);transition:transform .35s}
 #toast.show div{transform:scale(1)}
-#toast b{display:block;font:700 clamp(48px,11vw,110px)/1 "Mountains of Christmas",Georgia,serif;color:var(--gold)}
-#toast span{font-size:20px}
+#toast b{display:block;font:700 clamp(40px,8vw,100px)/1.05 "Mountains of Christmas",Georgia,serif;color:var(--gold)}
+#toast span{font-size:22px}
+.alert{background:var(--gold);color:#4a1d00;border-radius:14px;padding:10px 12px;margin:0 0 10px;display:grid;gap:8px;animation:pop .5s ease-out}
+.alert[hidden]{display:none}
+.alert div{font-size:19px;font-weight:600;line-height:1.25}
+.alert div p{margin:0 0 4px}
+.alert .sm{border-color:#4a1d00;background:transparent;color:#4a1d00}
 dialog{border:4px solid var(--gold);border-radius:20px;background:var(--green);color:var(--txt);padding:22px;max-width:min(380px,90vw)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog p{margin:0 0 16px;font-size:18px}
@@ -140,7 +156,7 @@ footer{position:relative;z-index:1;text-align:center;font-size:13px;opacity:.7;p
 .tcn small{font-size:13px;opacity:.8}
 .tch strong{color:var(--red);font-size:18px}
 @media print{body{background:#fff;color:#000}#snow,.garland,body>header,main,footer,.ctl,.sec p,#toast,dialog{display:none!important}.sec{padding:0;margin:0}.sec>div{border:0;background:none;padding:0}.sec h2{color:#8e1219}.tcs{grid-template-columns:1fr 1fr;gap:10mm}.tg span.on{background:none;color:inherit}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-@media(prefers-reduced-motion:reduce){#snow{display:none}.ball.swing,.cell.last{animation:none}#toast div{transition:none}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.ball.swing,.cell.last{animation:none}#toast div{transition:none}.alert{animation:none}}
 </style>
 </head>
 <body>
@@ -155,6 +171,7 @@ footer{position:relative;z-index:1;text-align:center;font-size:13px;opacity:.7;p
   <section class="board" aria-label="Tabellone">
     <svg class="holly" viewBox="0 0 90 70" aria-hidden="true"><path d="M44 36C30 22 14 26 4 16c4 10-2 16 6 22s20-2 34-2z" fill="#1d7a48"/><path d="M44 36C30 22 14 26 4 16c10 8 26 12 40 20z" fill="#0f5a32"/><path d="M46 36c4-18 20-26 24-34 0 10 10 14 4 22s-16 6-28 12z" fill="#24924f"/><path d="M46 36c4-18 20-26 24-34-6 12-14 22-24 34z" fill="#14683a"/><circle cx="40" cy="42" r="8" fill="#d11b25"/><circle cx="52" cy="44" r="7" fill="#b3141d"/><circle cx="46" cy="52" r="7" fill="#d11b25"/><circle cx="37" cy="39" r="2.5" fill="#fff" opacity=".6"/><circle cx="43" cy="49" r="2" fill="#fff" opacity=".6"/></svg>
     <svg class="holly r" viewBox="0 0 90 70" aria-hidden="true"><path d="M44 36C30 22 14 26 4 16c4 10-2 16 6 22s20-2 34-2z" fill="#1d7a48"/><path d="M44 36C30 22 14 26 4 16c10 8 26 12 40 20z" fill="#0f5a32"/><path d="M46 36c4-18 20-26 24-34 0 10 10 14 4 22s-16 6-28 12z" fill="#24924f"/><path d="M46 36c4-18 20-26 24-34-6 12-14 22-24 34z" fill="#14683a"/><circle cx="40" cy="42" r="8" fill="#d11b25"/><circle cx="52" cy="44" r="7" fill="#b3141d"/><circle cx="46" cy="52" r="7" fill="#d11b25"/><circle cx="37" cy="39" r="2.5" fill="#fff" opacity=".6"/><circle cx="43" cy="49" r="2" fill="#fff" opacity=".6"/></svg>
+    <div id="ovtip" hidden>Modifica a mano: tocca un numero per segnarlo o toglierlo</div>
     <div class="cards" id="cards"></div>
   </section>
   <aside class="panel">
@@ -179,6 +196,7 @@ footer{position:relative;z-index:1;text-align:center;font-size:13px;opacity:.7;p
       <div class="btns">
         <button class="big" id="draw" type="button">Estrai</button>
         <button class="sm" id="undo" type="button">Annulla</button>
+        <button class="sm" id="ov" type="button" aria-pressed="false">Modifica a mano</button>
         <button class="sm" id="fs" type="button">Schermo intero</button>
       </div>
       <details class="opts"><summary>Impostazioni</summary>
@@ -194,6 +212,7 @@ footer{position:relative;z-index:1;text-align:center;font-size:13px;opacity:.7;p
     </div>
     <div class="box">
       <h2>Premi</h2>
+      <div class="alert" id="alert" role="status" hidden><div id="altxt"></div><button class="sm" id="alok" type="button">OK, visto</button></div>
       <ul class="prizes" id="prizes"></ul>
       <label class="sw"><input type="checkbox" id="plays"> Il tabellone gioca</label>
       <label class="sw"><input type="checkbox" id="auto"> Riconosci le cartelle vincenti</label>
@@ -202,12 +221,13 @@ footer{position:relative;z-index:1;text-align:center;font-size:13px;opacity:.7;p
     <div class="box hbox">
       <h2>Numeri usciti</h2>
       <div id="hist"></div>
-      <p class="hint">Tocca un numero sul tabellone per segnarlo o toglierlo a mano. Barra spaziatrice: estrai.</p>
+      <p class="hint">Barra spaziatrice: estrai. Con «Modifica a mano» puoi toccare i numeri del tabellone per segnarli o toglierli.</p>
     </div>
   </aside>
 </main>
 <section class="sec" aria-labelledby="tc-t"><div>
   <h2 id="tc-t">Cartelle per i giocatori</h2>
+  <p><strong>Le cartelle stampate nel PDF sono 23, serie 5822: la pagina parte già con queste.</strong> Se cambi serie o numero, rigenera il PDF con gli stessi valori.</p>
   <p>Le cartelle sono fatte a serie di 6 che si dividono i 90 numeri: dentro una serie ogni numero è su una cartella sola, quindi due cartelle della stessa serie non fanno mai lo stesso premio insieme. Fino a 6 cartelle il pari è impossibile; oltre, i numeri si ripetono per forza tra una serie e l'altra e un pari può capitare, ma raramente: ogni numero è al massimo su tante cartelle quante sono le serie. Se il tabellone gioca, può fare il premio insieme a una cartella: per i bambini toglilo. I numeri usciti si segnano anche qui, per controllare chi grida «ambo!».</p>
   <div class="ctl">
     <label for="ncards">Quante cartelle</label>
@@ -231,8 +251,11 @@ const P=[["ambo","Ambo",2],["terno","Terno",3],["quaterna","Quaterna",4],["cinqu
 const KEY="tombola-natale-v1";
 const $=id=>document.getElementById(id);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let st={d:[],p:{},v:false,m:1,t:true,cn:6,cs:0,a:false};
+let st={d:[],p:{},v:false,m:1,t:false,cn:23,cs:5822,a:true,al:[],v2:1,ov:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.d))st=Object.assign(st,s)}catch(e){}
+// v2: di base le 23 cartelle della serie 5822 del PDF, riconosciute, tabellone fuori gioco
+if(!st.v2){st.cs=5822;st.cn=23;st.a=true;st.t=false;st.v2=1}
+st.ov=false;st.a=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
 // cartelle: 6 blocchi da 3 righe x 5 numeri
@@ -264,6 +287,11 @@ function render(){
   $("voice").checked=!!st.v;
   $("plays").checked=st.t;
   $("auto").checked=!!st.a;
+  document.querySelector(".board").classList.toggle("locked",!st.ov);
+  $("ov").setAttribute("aria-pressed",st.ov);$("ov").textContent=st.ov?"Fine modifica":"Modifica a mano";$("ovtip").hidden=!st.ov;
+  for(const c of document.querySelectorAll(".cell")){c.tabIndex=st.ov?0:-1;c.setAttribute("aria-disabled",!st.ov)}
+  $("alert").hidden=!(st.al&&st.al.length);
+  $("altxt").innerHTML=(st.al||[]).map(t=>`<p>★ ${t}</p>`).join("");
   $("phint").textContent=(st.a?`La pagina controlla le ${st.cn} cartelle della serie ${st.cs} e segna chi vince; se vincono in più, sorteggia.`:"Se vince un giocatore, tocca il premio per segnarlo.")+(st.t?" Anche il tabellone gioca.":"");
   $("m"+st.m).checked=true;
   renderCards();
@@ -292,21 +320,23 @@ function check(){
 function add(n){
   st.d.push(n);const ev=check();render();
   if(!reduce){const b=$("ball");b.classList.remove("swing");void b.getBoundingClientRect();b.classList.add("swing")}
-  const e=ev[ev.length-1];
+  const tag=e=>`${e.l} ${who(e.win)}`;
   let say=`${n}`+(st.m?`. ${TX(n)}`:"");
-  if(e&&e.w.length>1){
-    say+=`. ${e.l} per ${whoList(e.w)}! Sorteggio... vince ${who(e.win)}!`;
-    toast("Pari!",`${e.l} per ${whoList(e.w)}. Sorteggio in corso…`,9000);
-    setTimeout(()=>toast(e.l+"!",`Sorteggio tra ${whoList(e.w)}: vince ${who(e.win)}`,6000),reduce?300:2200);
-  }else if(e){
-    say+=`. ${e.l} per ${who(e.win)}!`;
-    toast(e.l+"!",`${e.l} per ${who(e.win)} col ${n}`);
+  if(ev.length){
+    st.al=ev.map(e=>tag(e)+(e.w.length>1?` (sorteggio tra ${whoList(e.w)})`:"")+` · con il ${n}`);render();
+    const tie=ev.find(e=>e.w.length>1),title=ev.map(tag).join(" · ");
+    say+=". "+ev.map(e=>(e.w.length>1?`${e.l} per ${whoList(e.w)}! Sorteggio... vince ${who(e.win)}`:tag(e))+"!").join(" ");
+    if(tie){
+      toast("Pari!",`${tie.l} per ${whoList(tie.w)}. Sorteggio in corso…`,9000);
+      setTimeout(()=>toast(title,`Sorteggio tra ${whoList(tie.w)}`,7000),reduce?300:2200);
+    }else toast(title,`con il ${n}`,6000);
   }
   speak(say);
 }
 function removeAt(i){
   st.d.splice(i,1);
   for(const k in st.p)if(st.p[k].by!=="g"&&st.p[k].at>i)delete st.p[k];
+  st.al=[];
   render();
 }
 function draw(){
@@ -320,15 +350,17 @@ function draw(){
 }
 $("draw").onclick=draw;
 $("undo").onclick=()=>{if(st.d.length)removeAt(st.d.length-1)};
-$("cards").onclick=e=>{const c=e.target.closest(".cell");if(!c)return;const n=+c.dataset.n;const i=st.d.indexOf(n);if(i>=0)removeAt(i);else add(n)};
+$("ov").onclick=()=>{st.ov=!st.ov;render()};
+$("cards").onclick=e=>{const c=e.target.closest(".cell");if(!c||!st.ov)return;const n=+c.dataset.n;const i=st.d.indexOf(n);if(i>=0)removeAt(i);else add(n)};
 $("prizes").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;if(st.p[k])delete st.p[k];else{st.p[k]={by:"g",at:st.d.length};toast(P.find(p=>p[0]===k)[1]+"!","Complimenti!")}render()};
 $("mode").onchange=e=>{st.m=+e.target.value;render()};
+$("alok").onclick=()=>{st.al=[];render()};
 $("auto").onchange=e=>{st.a=e.target.checked;render()};
 $("plays").onchange=e=>{st.t=e.target.checked;render()};
 $("voice").onchange=e=>{st.v=e.target.checked;save()};
 $("reset").onclick=()=>{try{$("dlg").showModal()}catch(e){st.d=[];st.p={};render()}};
 $("no").onclick=()=>$("dlg").close();
-$("yes").onclick=()=>{st.d=[];st.p={};$("dlg").close();render()};
+$("yes").onclick=()=>{st.d=[];st.p={};st.al=[];$("dlg").close();render()};
 $("fs").onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.target.closest("button,input,dialog")){e.preventDefault();if(!$("draw").disabled)draw()}});
 

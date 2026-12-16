@@ -1,5 +1,5 @@
 // Crea un PDF con le cartelle della tombola, 3 per foglio A4.
-// Uso: node cartelle-pdf.mjs SERIE NUMERO_CARTELLE [file.pdf]
+// Uso: node cartelle-pdf.mjs [SERIE=5822] [NUMERO_CARTELLE=23] [file.pdf]
 // Le cartelle sono le stesse che la pagina index.html genera con quella serie.
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -8,7 +8,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const seed = parseInt(process.argv[2] || "2412", 10);
+const seed = parseInt(process.argv[2] || "5822", 10);
 const n = parseInt(process.argv[3] || "23", 10);
 const out = resolve(process.argv[4] || join(here, `cartelle-serie-${seed}-${n}.pdf`));
 
