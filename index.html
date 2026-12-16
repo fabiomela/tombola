@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tombola di Natale</title>
+<meta name="claude:search" content="Tabellone della tombola natalizia con i 90 numeri divisi in sei cartelle. Si estrae un numero a caso o si segna a mano, con la smorfia napoletana (solo numeri, versione leggera in italiano o testo originale in dialetto), lo storico dei numeri usciti e i premi (ambo, terno, quaterna, cinquina, tombola): la pagina riconosce le cartelle vincenti, anche il tabellone se gioca, e in caso di pari sorteggia il vincitore. Genera anche fino a 30 cartelle da stampare, fatte a serie di 6 che dividono i 90 numeri, così da ridurre i premi vinti in contemporanea. Grafica di Natale con pallina dell'albero, agrifoglio, festone di luci e neve che cade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#8e1219;--red2:#5a0a10;--green:#0f4a30;--green2:#08321f;--gold:#f2c14e;--cream:#fff7e8;--ink:#2a1a12;--txt:#fff7e8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% 0%,#b01c24 0%,var(--red) 40%,var(--red2) 100%) fixed;color:var(--txt);font:16px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible+span,.cell:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+.garland{display:block;width:100%;height:46px;position:relative;z-index:1}
+header{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 16px 6px;text-align:center}
+h1{font:700 clamp(34px,6vw,58px)/1.05 "Mountains of Christmas",Georgia,serif;margin:0;color:var(--cream);text-shadow:0 3px 0 var(--red2)}
+header svg{width:clamp(44px,7vw,70px);height:auto;flex:none}
+main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:10px max(16px,3vw) 32px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 330px;align-items:start}}
+/* tabellone */
+.board{background:linear-gradient(160deg,var(--green),var(--green2));border:4px solid var(--gold);border-radius:22px;padding:clamp(10px,2vw,22px);box-shadow:0 14px 0 rgba(0,0,0,.25),inset 0 0 0 2px rgba(255,255,255,.08);position:relative}
+.board .holly{position:absolute;width:clamp(54px,8vw,86px);top:-26px;left:-22px}
+.board .holly.r{left:auto;right:-22px;transform:scaleX(-1)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.6vw,18px)}
+.card{background:rgba(0,0,0,.18);border-radius:14px;padding:clamp(4px,.8vw,8px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,.6vw,6px);transition:box-shadow .3s}
+.card.win{box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(242,193,78,.7)}
+.cell{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:var(--cream);color:var(--ink);font-weight:600;font-size:clamp(14px,2.4vw,26px);display:grid;place-items:center;padding:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.cell:hover{background:#fff}
+.cell.on{background:radial-gradient(circle at 35% 30%,#ff6b6b 0%,#d11b25 45%,#7d0a10 100%);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.25)}
+.cell.on::after{content:"";position:absolute;top:12%;left:22%;width:22%;height:14%;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-30deg)}
+.cell.last{outline:3px solid var(--gold);outline-offset:-1px;animation:pop .5s ease-out}
+.cell.row{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px var(--gold)}
+@keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+/* pannello */
+.panel{display:grid;gap:16px}
+@media(max-width:899px){.panel{order:-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ball-box{grid-row:span 2}}
+@media(max-width:520px){.panel{grid-template-columns:minmax(0,1fr)}.ball-box{grid-row:auto}}
+/* LIM e schermi larghi: tutto in una schermata, su tre colonne */
+@media(min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:560px){
+  .garland{height:28px}
+  header{height:60px;padding:0 16px}
+  h1{font-size:46px}
+  header svg{width:38px}
+  main{max-width:none;height:calc(100dvh - 88px);padding:6px 20px 14px;gap:16px;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,clamp(210px,19vw,330px)));align-items:stretch}
+  .board{display:flex;flex-direction:column;min-height:0;padding:clamp(10px,1.4vw,18px)}
+  .cards{flex:1;min-height:0;grid-template-rows:repeat(3,minmax(0,1fr))}
+  .card{grid-template-rows:repeat(3,minmax(0,1fr))}
+  .cell{aspect-ratio:auto;font-size:min(4.4vh,2.4vw)}
+  .panel{grid-column:2/4;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);min-height:0;gap:16px}
+  .ball-box{grid-row:1/3;overflow:auto;align-content:start}
+  .ball{width:auto;max-width:100%;height:min(380px,34vh)}
+  .ball-box{grid-template-columns:minmax(0,1fr)}
+  #smorfia{font-size:clamp(18px,2.8vh,32px);line-height:1.2}
+  .hbox{display:flex;flex-direction:column;min-height:0}
+  #hist{max-height:none;flex:1;min-height:0;align-content:flex-start}
+  .hbox .hint{display:none}
+}
+.box{background:rgba(40,0,4,.38);border:2px solid rgba(242,193,78,.45);border-radius:18px;padding:14px 16px}
+.ball-box{text-align:center;display:grid;justify-items:center;gap:4px}
+.ball{width:min(210px,60vw);height:auto;transform-origin:50% 4%}
+.ball.swing{animation:swing 1.1s ease-out}
+@keyframes swing{0%{transform:rotate(14deg)}30%{transform:rotate(-9deg)}55%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+.ball text{font:700 82px Fredoka,sans-serif}
+#smorfia{font-size:20px;font-weight:500;min-height:30px;color:var(--gold)}
+#count{font-size:15px;opacity:.9}
+.bar{width:100%;height:8px;background:rgba(255,255,255,.15);border-radius:9px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.btns{display:flex;flex-wrap:wrap;gap:8px;width:100%;justify-content:center;margin-top:8px}
+.big{flex:1 1 100%;min-height:58px;border:0;border-radius:16px;background:linear-gradient(#ffd56b,#e0a52a);color:#5a2a00;font-size:24px;font-weight:700;box-shadow:0 5px 0 #9c6a0c}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #9c6a0c}
+.big:disabled{opacity:.5;cursor:default}
+.sm{flex:1 1 auto;min-height:44px;border:2px solid rgba(255,247,232,.7);background:rgba(40,0,4,.55);color:#fff;border-radius:12px;padding:6px 14px;font-size:16px;font-weight:500;line-height:1.2}
+.sm:hover{background:rgba(255,255,255,.15)}
+.sm:disabled{opacity:.45;cursor:default}
+.seg{display:flex;width:100%;margin-top:10px;border:2px solid rgba(242,193,78,.7);border-radius:14px;overflow:hidden}
+.seg label{flex:1 1 0;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:grid;place-items:center;min-height:44px;padding:4px 6px;font-size:15px;line-height:1.15;text-align:center;color:var(--txt)}
+.seg label+label span{border-left:2px solid rgba(242,193,78,.4)}
+.seg input:checked+span{background:var(--gold);color:#5a2a00;font-weight:600}
+.seg input:focus-visible+span{outline:3px solid #fff;outline-offset:-4px}
+.opts{width:100%;text-align:left;margin-top:4px}
+.opts summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:16px;font-weight:500;color:var(--gold)}
+.opts summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.seg-l{font-size:14px;opacity:.85;margin-top:6px;width:100%;text-align:left}
+h2{font-size:18px;font-weight:600;margin:0 0 10px;color:var(--gold)}
+.prizes{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.prizes button{width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid rgba(255,247,232,.25);background:rgba(255,255,255,.06);color:var(--txt);border-radius:12px;padding:4px 12px;text-align:left}
+.prizes button span{font-size:14px;opacity:.85}
+.prizes button.next{border-color:var(--gold);background:rgba(242,193,78,.14)}
+.prizes button.done{background:var(--green);border-color:#3e8a5f}
+.prizes button.done b::before{content:"★ ";color:var(--gold)}
+.hint{font-size:13px;opacity:.75;margin:8px 0 0}
+#hist{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto}
+#hist span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--ink);font-weight:600;font-size:15px}
+#hist span:first-child{background:var(--gold)}
+#hist:empty::before{content:"Ancora nessun numero estratto.";opacity:.75;font-size:15px}
+label.sw{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:15px}
+label.sw input{width:20px;height:20px;accent-color:var(--gold)}
+/* annuncio */
+#toast{position:fixed;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .3s}
+#toast.show{opacity:1}
+#toast div{background:var(--green);border:5px solid var(--gold);border-radius:28px;padding:26px 44px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);transform:scale(.8);transition:transform .35s}
+#toast.show div{transform:scale(1)}
+#toast b{display:block;font:700 clamp(48px,11vw,110px)/1 "Mountains of Christmas",Georgia,serif;color:var(--gold)}
+#toast span{font-size:20px}
+dialog{border:4px solid var(--gold);border-radius:20px;background:var(--green);color:var(--txt);padding:22px;max-width:min(380px,90vw)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog p{margin:0 0 16px;font-size:18px}
+dialog .btns button{flex:1 1 0}
+footer{position:relative;z-index:1;text-align:center;font-size:13px;opacity:.7;padding:0 16px 24px}
+.sec{position:relative;z-index:1;max-width:1240px;margin:0 auto 28px;padding:0 max(16px,3vw)}
+.sec>div{background:rgba(40,0,4,.38);border:2px solid rgba(242,193,78,.45);border-radius:22px;padding:clamp(14px,2.5vw,26px)}
+.sec h2{font:700 clamp(30px,4.5vw,44px)/1.05 "Mountains of Christmas",Georgia,serif;color:var(--cream);margin:0 0 8px}
+.sec p{margin:0 0 12px;max-width:70ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:15px}
+.ctl select,.ctl input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid rgba(255,247,232,.6);background:#3a0006;color:#fff;padding:0 10px}
+.ctl input{width:7em}
+.ctl .sm{flex:0 1 auto}
+.tcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px;margin-top:16px}
+.tc{background:var(--cream);color:var(--ink);border-radius:14px;padding:10px 10px 12px;border:3px solid var(--gold);break-inside:avoid}
+.tch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 8px;font-size:14px}
+.tch b{font:700 26px/1 "Mountains of Christmas",Georgia,serif;color:var(--red)}
+.tg{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:2px solid var(--red);border-radius:6px;overflow:hidden}
+.tg span{aspect-ratio:1/1.1;display:grid;place-items:center;font-weight:600;font-size:clamp(14px,2.4vw,22px);border-right:1px solid #e2c9a8;border-bottom:1px solid #e2c9a8}
+.tg span:nth-child(9n){border-right:0}.tg span:nth-child(n+19){border-bottom:0}
+.tg span.e{background:radial-gradient(circle at 30% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 72% 68%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 60% 22%,#fff 0 1px,transparent 1.5px),#145c35}
+.tg span.on{background:radial-gradient(circle,#d11b25 0 55%,transparent 57%);color:#fff}
+.tc.w{border-color:var(--red);box-shadow:0 0 0 3px var(--gold)}
+.tch i{font-style:normal;font-weight:600;color:var(--red)}
+.tcn{margin:8px 2px 0;font-size:14px;display:flex;justify-content:space-between;align-items:end;gap:8px}
+.tcn span{flex:0 1 60%;border-bottom:1px dashed #b89a74;padding-bottom:2px}
+.tcn small{font-size:13px;opacity:.8}
+.tch strong{color:var(--red);font-size:18px}
+@media print{body{background:#fff;color:#000}#snow,.garland,body>header,main,footer,.ctl,.sec p,#toast,dialog{display:none!important}.sec{padding:0;margin:0}.sec>div{border:0;background:none;padding:0}.sec h2{color:#8e1219}.tcs{grid-template-columns:1fr 1fr;gap:10mm}.tg span.on{background:none;color:inherit}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.ball.swing,.cell.last{animation:none}#toast div{transition:none}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<svg class="garland" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true" id="garland"></svg>
+<header>
+  <svg viewBox="0 0 60 70" aria-hidden="true"><path d="M30 4 52 54H8z" fill="#1d7a48"/><path d="M30 4 52 54H30z" fill="#145c35"/><path d="M30 18 46 48H14z" fill="#24924f" opacity=".6"/><rect x="25" y="54" width="10" height="11" rx="2" fill="#6b3b1f"/><circle cx="30" cy="5" r="5" fill="#f2c14e"/><circle cx="22" cy="40" r="3" fill="#e2333c"/><circle cx="37" cy="31" r="3" fill="#f2c14e"/><circle cx="40" cy="47" r="3" fill="#fff"/></svg>
+  <h1>Tombola di Natale</h1>
+  <svg viewBox="0 0 60 70" aria-hidden="true"><path d="M30 4 52 54H8z" fill="#1d7a48"/><path d="M30 4 52 54H30z" fill="#145c35"/><path d="M30 18 46 48H14z" fill="#24924f" opacity=".6"/><rect x="25" y="54" width="10" height="11" rx="2" fill="#6b3b1f"/><circle cx="30" cy="5" r="5" fill="#f2c14e"/><circle cx="38" cy="40" r="3" fill="#e2333c"/><circle cx="23" cy="31" r="3" fill="#f2c14e"/><circle cx="20" cy="47" r="3" fill="#fff"/></svg>
+</header>
+<main>
+  <section class="board" aria-label="Tabellone">
+    <svg class="holly" viewBox="0 0 90 70" aria-hidden="true"><path d="M44 36C30 22 14 26 4 16c4 10-2 16 6 22s20-2 34-2z" fill="#1d7a48"/><path d="M44 36C30 22 14 26 4 16c10 8 26 12 40 20z" fill="#0f5a32"/><path d="M46 36c4-18 20-26 24-34 0 10 10 14 4 22s-16 6-28 12z" fill="#24924f"/><path d="M46 36c4-18 20-26 24-34-6 12-14 22-24 34z" fill="#14683a"/><circle cx="40" cy="42" r="8" fill="#d11b25"/><circle cx="52" cy="44" r="7" fill="#b3141d"/><circle cx="46" cy="52" r="7" fill="#d11b25"/><circle cx="37" cy="39" r="2.5" fill="#fff" opacity=".6"/><circle cx="43" cy="49" r="2" fill="#fff" opacity=".6"/></svg>
+    <svg class="holly r" viewBox="0 0 90 70" aria-hidden="true"><path d="M44 36C30 22 14 26 4 16c4 10-2 16 6 22s20-2 34-2z" fill="#1d7a48"/><path d="M44 36C30 22 14 26 4 16c10 8 26 12 40 20z" fill="#0f5a32"/><path d="M46 36c4-18 20-26 24-34 0 10 10 14 4 22s-16 6-28 12z" fill="#24924f"/><path d="M46 36c4-18 20-26 24-34-6 12-14 22-24 34z" fill="#14683a"/><circle cx="40" cy="42" r="8" fill="#d11b25"/><circle cx="52" cy="44" r="7" fill="#b3141d"/><circle cx="46" cy="52" r="7" fill="#d11b25"/><circle cx="37" cy="39" r="2.5" fill="#fff" opacity=".6"/><circle cx="43" cy="49" r="2" fill="#fff" opacity=".6"/></svg>
+    <div class="cards" id="cards"></div>
+  </section>
+  <aside class="panel">
+    <div class="box ball-box">
+      <svg class="ball" id="ball" viewBox="0 0 200 230" role="img" aria-label="Ultimo numero estratto">
+        <defs>
+          <radialGradient id="bg" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".55" stop-color="#c8141e"/><stop offset="1" stop-color="#5e060b"/></radialGradient>
+          <linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#a8781c"/><stop offset=".5" stop-color="#ffe08a"/><stop offset="1" stop-color="#a8781c"/></linearGradient>
+        </defs>
+        <path d="M100 2c-9 0-9 14 0 14s9-14 0-14" fill="none" stroke="#f2c14e" stroke-width="3"/>
+        <rect x="80" y="14" width="40" height="20" rx="4" fill="url(#cap)"/>
+        <circle cx="100" cy="128" r="94" fill="url(#bg)"/>
+        <path d="M14 112c40 18 132 18 172 0" fill="none" stroke="#f2c14e" stroke-width="5" opacity=".8"/>
+        <path d="M14 150c40 18 132 18 172 0" fill="none" stroke="#f2c14e" stroke-width="5" opacity=".8"/>
+        <ellipse cx="66" cy="78" rx="24" ry="13" fill="#fff" opacity=".35" transform="rotate(-35 66 78)"/>
+        <circle cx="100" cy="132" r="54" fill="#fff7e8"/>
+        <text id="num" x="100" y="160" text-anchor="middle" fill="#8e1219">?</text>
+      </svg>
+      <div id="smorfia">Pronti a giocare</div>
+      <div id="count">0 su 90</div>
+      <div class="bar"><b id="prog"></b></div>
+      <div class="btns">
+        <button class="big" id="draw" type="button">Estrai</button>
+        <button class="sm" id="undo" type="button">Annulla</button>
+        <button class="sm" id="fs" type="button">Schermo intero</button>
+      </div>
+      <details class="opts"><summary>Impostazioni</summary>
+      <div class="seg-l" id="seg-l">Cosa mostrare</div>
+      <div class="seg" role="radiogroup" aria-labelledby="seg-l" id="mode">
+        <label><input type="radio" name="mode" id="m0" value="0"><span>Solo numeri</span></label>
+        <label><input type="radio" name="mode" id="m1" value="1"><span>Smorfia leggera</span></label>
+        <label><input type="radio" name="mode" id="m2" value="2"><span>Smorfia napoletana</span></label>
+      </div>
+      <label class="sw"><input type="checkbox" id="voice"> Leggi il numero ad alta voce</label>
+      <div class="btns"><button class="sm" id="reset" type="button">Nuova partita</button></div>
+      </details>
+    </div>
+    <div class="box">
+      <h2>Premi</h2>
+      <ul class="prizes" id="prizes"></ul>
+      <label class="sw"><input type="checkbox" id="plays"> Il tabellone gioca</label>
+      <label class="sw"><input type="checkbox" id="auto"> Riconosci le cartelle vincenti</label>
+      <p class="hint" id="phint"></p>
+    </div>
+    <div class="box hbox">
+      <h2>Numeri usciti</h2>
+      <div id="hist"></div>
+      <p class="hint">Tocca un numero sul tabellone per segnarlo o toglierlo a mano. Barra spaziatrice: estrai.</p>
+    </div>
+  </aside>
+</main>
+<section class="sec" aria-labelledby="tc-t"><div>
+  <h2 id="tc-t">Cartelle per i giocatori</h2>
+  <p>Le cartelle sono fatte a serie di 6 che si dividono i 90 numeri: dentro una serie ogni numero è su una cartella sola, quindi due cartelle della stessa serie non fanno mai lo stesso premio insieme. Fino a 6 cartelle il pari è impossibile; oltre, i numeri si ripetono per forza tra una serie e l'altra e un pari può capitare, ma raramente: ogni numero è al massimo su tante cartelle quante sono le serie. Se il tabellone gioca, può fare il premio insieme a una cartella: per i bambini toglilo. I numeri usciti si segnano anche qui, per controllare chi grida «ambo!».</p>
+  <div class="ctl">
+    <label for="ncards">Quante cartelle</label>
+    <select id="ncards"></select>
+    <label for="seed">Serie n°</label>
+    <input id="seed" type="number" inputmode="numeric" min="1" max="999999">
+    <button class="sm" id="newser" type="button">Nuova serie</button>
+    <button class="sm" id="print" type="button">Stampa</button>
+  </div>
+  <div class="tcs" id="tcs"></div>
+</div></section>
+<footer>Buone feste! La smorfia è quella napoletana tradizionale: in dialetto, o in italiano e un po' addolcita per i più piccoli.</footer>
+<div id="toast" aria-live="assertive"><div><b id="tt"></b><span id="ts"></span></div></div>
+<dialog id="dlg"><p>Cominciare una nuova partita? I numeri usciti verranno cancellati.</p><div class="btns"><button class="sm" id="no" type="button">No</button><button class="big" id="yes" type="button" style="flex:1 1 0;min-height:44px;font-size:18px">Sì, ricomincia</button></div></dialog>
+<script>
+{
+const NAP=["","L'Italia","'A piccerella","'A jatta","'O puorco","'A mano","Chella che guarda 'nterra","'O vasetto","'A Maronna","'A figliata","'E fasule","'E suricille","'E surdate","Sant'Antonio","'O 'mbriaco","'O guaglione","'O culo","'A disgrazzia","'O sanghe","'A resata","'A festa","'A femmena annura","'O pazzo","'O scemo","'E gguardie","Natale","Nanninella","'O cantero","'E zzizze","'O pate d''e criature","'E palle d''o tenente","'O padrone 'e casa","'O capitone","Ll'anne 'e Cristo","'A capa","L'aucelluzzo","'E castagnelle","'O monaco","'E mmazzate","'A funa 'nganna","'A noia","'O curtiello","'O ccafè","'A femmena 'ncopp' 'o balcone","'E ccancelle","'O vino bbuono","'E denare","'O muorto","'O muorto che parla","'O piezzo 'e carne","'O ppane","'O ciardino","'A mamma","'O viecchio","'O cappiello","'A museca","'A caruta","'O scartellato","'O paccotto","'E pile","Se lamenta","'O cacciatore","'O muorto acciso","'A sposa","'A sciammeria","'O chianto","'E ddoje zetelle","'O totaro dint' 'a chitarra","'A zuppa cotta","Sottosopra","'O palazzo","L'ommo 'e merda","'A maraviglia","'O spitale","'A rotta","Pullecenella","'A funtana","'E diavule","'A bella figliola","'O mariuolo","'A vocca","'E sciure","'A tavula 'mbandita","'O maletiempo","'A chiesa","Ll'aneme 'o priatorio","'A puteca","'E perucchie","'E casecavalle","'A vecchia","'A paura"];
+const LIGHT=["","L'Italia","La bambina","La gatta","Il maiale","La mano","Quella che guarda in terra","Il vaso di creta","La Madonna","La figliolanza","I fagioli","I topi","I soldati","Sant'Antonio","L'ubriaco","Il ragazzo","Il sedere","La disgrazia","Il sangue","La risata","La festa","La donna senza vestiti","Il pazzo","Lo scemo","Le guardie","Natale","Nannina","Il vaso da notte","Il seno","Il padre dei bambini","Le medaglie del tenente","Il padrone di casa","Il capitone","Gli anni di Cristo","La testa","L'uccellino","Le nacchere","Il monaco","Le botte","La corda al collo","La noia","Il coltello","Il caffè","La donna al balcone","Le carceri","Il vino buono","I soldi","Il morto","Il morto che parla","La carne","Il pane","Il giardino","La mamma","Il vecchio","Il cappello","La musica","La caduta","Il gobbo","Il pacchetto","I peli","Si lamenta","Il cacciatore","Il morto ammazzato","La sposa","La giacca","Il pianto","Le due zitelle","Il polpo nella chitarra","La zuppa cotta","Sottosopra","Il palazzo","L'uomo che non vale niente","La meraviglia","L'ospedale","La grotta","Pulcinella","La fontana","Le gambe delle donne","La bella figliola","Il ladro","La bocca","I fiori","La tavola imbandita","Il maltempo","La chiesa","Le anime del purgatorio","La bottega","I pidocchi","I caciocavalli","La vecchia","La paura"];
+const TX=n=>st.m===0?"":(st.m===2?NAP:LIGHT)[n];
+const P=[["ambo","Ambo",2],["terno","Terno",3],["quaterna","Quaterna",4],["cinquina","Cinquina",5],["tombola","Tombola",15]];
+const KEY="tombola-natale-v1";
+const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let st={d:[],p:{},v:false,m:1,t:true,cn:6,cs:0,a:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.d))st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+// cartelle: 6 blocchi da 3 righe x 5 numeri
+const cards=[0,1,2,3,4,5].map(k=>{const rb=Math.floor(k/2),cb=k%2;return [0,1,2].map(r=>[0,1,2,3,4].map(j=>(rb*3+r)*10+cb*5+j+1))});
+$("cards").innerHTML=cards.map((c,k)=>`<div class="card" id="c${k}" aria-label="Cartella ${k+1}">${c.flat().map(n=>`<button class="cell" id="n${n}" type="button" data-n="${n}">${n}</button>`).join("")}</div>`).join("");
+
+function level(){
+  const on=new Set(st.d);let best=0;const rows=[],full=[];
+  cards.forEach((c,k)=>{let tot=0;c.forEach((r,i)=>{const m=r.filter(n=>on.has(n)).length;tot+=m;if(m>best)best=m;rows.push({k,i,m})});if(tot===15){full.push(k);best=15}});
+  return {best,rows,full};
+}
+function render(){
+  const on=new Set(st.d),last=st.d[st.d.length-1];
+  for(let n=1;n<=90;n++){const c=$("n"+n);c.classList.toggle("on",on.has(n));c.classList.toggle("last",n===last);c.classList.remove("row");c.setAttribute("aria-pressed",on.has(n))}
+  const L=level();
+  // evidenzia la riga o cartella migliore del tabellone
+  cards.forEach((c,k)=>$("c"+k).classList.toggle("win",st.t&&L.full.includes(k)));
+  if(st.t&&L.best>=2&&L.best<15)L.rows.filter(r=>r.m===L.best).forEach(r=>cards[r.k][r.i].forEach(n=>on.has(n)&&$("n"+n).classList.add("row")));
+  $("num").textContent=last??"?";
+  $("num").setAttribute("font-size",last>9?"82":"96");
+  $("smorfia").textContent=last?(st.m?`${last} · ${TX(last)}`:`Numero ${last}`):"Pronti a giocare";
+  $("count").textContent=`${st.d.length} su 90`;
+  $("prog").style.width=st.d.length/90*100+"%";
+  $("draw").disabled=st.d.length>=90;
+  $("undo").disabled=!st.d.length;
+  $("hist").innerHTML=st.d.slice().reverse().map(n=>`<span title="${TX(n)}">${n}</span>`).join("");
+  const next=P.find(p=>!st.p[p[0]]);
+  $("prizes").innerHTML=P.map(([k,l])=>{const w=st.p[k];const who=w?(w.by==="t"?"Tabellone":w.by==="c"?`Cartella ${w.card}`:"Giocatore")+(w.tie?" (sorteggio)":"")+(w.at?` · al ${w.at}° numero`:""):(next&&next[0]===k?"in palio":"");return `<li><button type="button" data-k="${k}" class="${w?"done":next&&next[0]===k?"next":""}"><b>${l}</b><span>${who}</span></button></li>`}).join("");
+  $("voice").checked=!!st.v;
+  $("plays").checked=st.t;
+  $("auto").checked=!!st.a;
+  $("phint").textContent=(st.a?`La pagina controlla le ${st.cn} cartelle della serie ${st.cs} e segna chi vince; se vincono in più, sorteggia.`:"Se vince un giocatore, tocca il premio per segnarlo.")+(st.t?" Anche il tabellone gioca.":"");
+  $("m"+st.m).checked=true;
+  renderCards();
+  save();
+}
+function toast(t,s,ms=3500){$("tt").textContent=t;$("ts").textContent=s;$("toast").classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>$("toast").classList.remove("show"),ms)}
+function speak(txt){if(!st.v||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="it-IT";u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+const who=w=>w?`cartella ${w}`:"tabellone";
+const whoList=w=>{const a=w.map(who);return a.length>1?a.slice(0,-1).join(", ")+" e "+a[a.length-1]:a[0]};
+function cardBest(c,on){let b=0,t=0;for(const r of c){const m=r.filter(x=>x&&on.has(x)).length;t+=m;if(m>b)b=m}return t===15?15:b}
+function check(){
+  const on=new Set(st.d),L=level(),ev=[];
+  const cs=st.a&&ser?ser.slice(0,st.cn):[];
+  for(const [k,l,need] of P){
+    if(st.p[k])continue;
+    const w=[];if(st.t&&L.best>=need)w.push(0);
+    cs.forEach((c,i)=>{if(cardBest(c,on)>=need)w.push(i+1)});
+    if(!w.length)break;
+    const a=new Uint32Array(1);crypto.getRandomValues(a);
+    const win=w[a[0]%w.length];
+    st.p[k]={by:win?"c":"t",card:win,at:st.d.length,tie:w.length>1?w:null};
+    ev.push({l,w,win});
+  }
+  return ev;
+}
+function add(n){
+  st.d.push(n);const ev=check();render();
+  if(!reduce){const b=$("ball");b.classList.remove("swing");void b.getBoundingClientRect();b.classList.add("swing")}
+  const e=ev[ev.length-1];
+  let say=`${n}`+(st.m?`. ${TX(n)}`:"");
+  if(e&&e.w.length>1){
+    say+=`. ${e.l} per ${whoList(e.w)}! Sorteggio... vince ${who(e.win)}!`;
+    toast("Pari!",`${e.l} per ${whoList(e.w)}. Sorteggio in corso…`,9000);
+    setTimeout(()=>toast(e.l+"!",`Sorteggio tra ${whoList(e.w)}: vince ${who(e.win)}`,6000),reduce?300:2200);
+  }else if(e){
+    say+=`. ${e.l} per ${who(e.win)}!`;
+    toast(e.l+"!",`${e.l} per ${who(e.win)} col ${n}`);
+  }
+  speak(say);
+}
+function removeAt(i){
+  st.d.splice(i,1);
+  for(const k in st.p)if(st.p[k].by!=="g"&&st.p[k].at>i)delete st.p[k];
+  render();
+}
+function draw(){
+  const left=[];for(let n=1;n<=90;n++)if(!st.d.includes(n))left.push(n);
+  if(!left.length)return;
+  const a=new Uint32Array(1);crypto.getRandomValues(a);
+  const n=left[a[0]%left.length];
+  if(reduce){add(n);return}
+  $("draw").disabled=true;let t=0;
+  const spin=setInterval(()=>{$("num").textContent=left[Math.floor(Math.random()*left.length)];if(++t>9){clearInterval(spin);add(n)}},60);
+}
+$("draw").onclick=draw;
+$("undo").onclick=()=>{if(st.d.length)removeAt(st.d.length-1)};
+$("cards").onclick=e=>{const c=e.target.closest(".cell");if(!c)return;const n=+c.dataset.n;const i=st.d.indexOf(n);if(i>=0)removeAt(i);else add(n)};
+$("prizes").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;if(st.p[k])delete st.p[k];else{st.p[k]={by:"g",at:st.d.length};toast(P.find(p=>p[0]===k)[1]+"!","Complimenti!")}render()};
+$("mode").onchange=e=>{st.m=+e.target.value;render()};
+$("auto").onchange=e=>{st.a=e.target.checked;render()};
+$("plays").onchange=e=>{st.t=e.target.checked;render()};
+$("voice").onchange=e=>{st.v=e.target.checked;save()};
+$("reset").onclick=()=>{try{$("dlg").showModal()}catch(e){st.d=[];st.p={};render()}};
+$("no").onclick=()=>$("dlg").close();
+$("yes").onclick=()=>{st.d=[];st.p={};$("dlg").close();render()};
+$("fs").onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener("keydown",e=>{if(e.code==="Space"&&!e.target.closest("button,input,dialog")){e.preventDefault();if(!$("draw").disabled)draw()}});
+
+// festone di luci
+{const cols=["#f2c14e","#4fd17a","#ff5a5f","#6ec6ff","#fff"];let g='<path d="M0 6 Q75 40 150 6 T300 6 T450 6 T600 6 T750 6 T900 6 T1050 6 T1200 6" fill="none" stroke="#1d5a35" stroke-width="4"/>';
+for(let i=0;i<24;i++){const x=25+i*50,y=6+Math.abs(Math.sin((x/150)*Math.PI))*17+6;g+=`<rect x="${x-3}" y="${y-6}" width="6" height="6" fill="#2a2a2a"/><ellipse cx="${x}" cy="${y+5}" rx="6" ry="9" fill="${cols[i%5]}"/>`}
+$("garland").innerHTML=g}
+// neve
+{let h="";for(let i=0;i<45;i++){const s=2+Math.random()*5;h+=`<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${(8+Math.random()*12).toFixed(1)}s;animation-delay:-${(Math.random()*20).toFixed(1)}s"></i>`}$("snow").innerHTML=h}
+
+// cartelle in serie: 6 cartelle 3x9 che coprono 1-90 una volta sola
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const colNums=c=>{const lo=c?c*10:1,hi=c===8?90:c*10+9,a=[];for(let n=lo;n<=hi;n++)a.push(n);return a};
+function series(seed){
+  const R=rng(seed),sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const K=[0,1,2,3,4,5];
+  outer:for(let at=0;at<2000;at++){
+    const cnt=K.map(()=>Array(9).fill(1)),left=K.map(()=>6);
+    for(const c of sh([0,1,2,3,4,5,6,7,8]).sort((a,b)=>b-a===0?0:(colNums(b).length-colNums(a).length))){
+      for(let u=0;u<colNums(c).length-6;u++){
+        const k=sh(K.slice()).filter(k=>cnt[k][c]<3&&left[k]>0).sort((a,b)=>left[b]-left[a])[0];
+        if(k===undefined)continue outer;cnt[k][c]++;left[k]--;
+      }
+    }
+    if(left.some(x=>x))continue;
+    const rows=[];
+    for(const k of K){
+      let ok=null;
+      for(let t=0;t<200&&!ok;t++){
+        const cap=[5,5,5],pick=[];let bad=false;
+        for(const c of sh([0,1,2,3,4,5,6,7,8]).sort((a,b)=>cnt[k][b]-cnt[k][a])){
+          const r=sh([0,1,2]).sort((a,b)=>cap[b]-cap[a]).slice(0,cnt[k][c]);
+          r.forEach(i=>{if(--cap[i]<0)bad=true});pick[c]=r.sort();
+        }
+        if(!bad)ok=pick;
+      }
+      if(!ok)continue outer;rows.push(ok);
+    }
+    const cards=K.map(()=>[0,1,2].map(()=>Array(9).fill(0)));
+    for(let c=0;c<9;c++){const ns=sh(colNums(c));let p=0;for(const k of K){const mine=ns.slice(p,p+cnt[k][c]).sort((a,b)=>a-b);p+=cnt[k][c];rows[k][c].forEach((r,i)=>cards[k][r][c]=mine[i])}}
+    return cards;
+  }
+  return [];
+}
+let ser=null,serSeed=null;
+const won=c=>P.filter(p=>st.p[p[0]]?.by==="c"&&st.p[p[0]].card===c).map(p=>p[1]).join(", ");
+function renderCards(){
+  if(serSeed!==st.cs){ser=[0,1,2,3,4].flatMap(i=>series(st.cs*7+i));serSeed=st.cs}
+  const on=new Set(st.d);
+  $("tcs").innerHTML=ser.slice(0,st.cn).map((c,k)=>`<div class="tc${won(k+1)?" w":""}"><div class="tch"><b>Buon Natale</b>${won(k+1)?`<i>★ ${won(k+1)}</i>`:""}<span>Cartella <strong>${k+1}</strong> · serie ${st.cs}-${"ABCDE"[Math.floor(k/6)]}</span></div><div class="tg">${c.flat().map(n=>n?`<span class="${on.has(n)?"on":""}">${n}</span>`:'<span class="e"></span>').join("")}</div><div class="tcn"><span>Giocatore:</span><small>Maestra Valeria</small></div></div>`).join("");
+  $("ncards").value=st.cn;$("seed").value=st.cs;
+}
+$("ncards").innerHTML=Array.from({length:30},(_,i)=>`<option>${i+1}</option>`).join("");
+const newSeed=()=>Math.floor(1000+Math.random()*9000);
+if(!st.cs)st.cs=newSeed();
+$("ncards").onchange=e=>{st.cn=+e.target.value;render()};
+$("seed").onchange=e=>{const v=Math.floor(+e.target.value);if(v>=1&&v<=999999){st.cs=v}render()};
+$("newser").onclick=()=>{st.cs=newSeed();render()};
+$("print").onclick=()=>{try{window.print()}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>st);
+const start=d=>{if(d&&Array.isArray(d.d))st=Object.assign(st,d);render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
